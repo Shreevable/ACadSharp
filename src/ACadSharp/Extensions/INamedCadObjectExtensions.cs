@@ -33,6 +33,9 @@ public static class INamedCadObjectExtensions
 			return false;
 		}
 
-		return namedCadObject.Name.IndexOfAny(InvalidCharacters.Skip(1).ToArray()) == -1;
+		//'|' separates the xref name from the entry name in records that come from an external reference.
+		bool fromXref = namedCadObject is Tables.TableEntry entry && entry.Flags.HasFlag(Tables.StandardFlags.XrefDependent);
+
+		return namedCadObject.Name.IndexOfAny(InvalidCharacters.Skip(1).Where(c => !(fromXref && c == '|')).ToArray()) == -1;
 	}
 }

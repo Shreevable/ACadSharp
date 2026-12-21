@@ -382,7 +382,17 @@ internal class DxfTablesSectionWriter : DxfSectionWriterBase
 		this._writer.Write(40, vport.ViewHeight);
 		this._writer.Write(41, vport.AspectRatio);
 
+		// The view's twist and snap rotation, its circle zoom and the render mode: without them a DWG converted to DXF
+		// loses the twist and the render mode of the active view. (Codes 348, the visual style handle, and 71, the view mode, are left out on
+		// purpose: this writer does not write VisualStyle objects, so the handle would point at nothing, and a DWG's view mode comes
+		// back as the library's default flag, not what the drawing had.)
+		this._writer.Write(50, vport.SnapRotation, map);  // with the map: angles go out in degrees
+		this._writer.Write(51, vport.TwistAngle, map);
+		this._writer.Write(72, vport.CircleZoomPercent);
+
 		this._writer.Write(75, vport.SnapOn ? (short)1 : (short)0);
 		this._writer.Write(76, vport.ShowGrid ? (short)1 : (short)0);
+
+		this._writer.Write(281, (byte)vport.RenderMode);
 	}
 }
